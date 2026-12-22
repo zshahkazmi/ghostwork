@@ -1,0 +1,67 @@
+# GhostWork — finds Jira work still owned by deactivated users
+# (open issues, lead roles, saved filters, dashboards) and
+# transfers it to a successor, previewed and audited.
+#
+# app.id below is a placeholder. `forge register` replaces it with
+# the real ID (README, step 3). Do not overwrite manifest.yml after
+# that, or the app ID is lost.
+modules:
+  jira:globalPage:
+    - key: ghostwork-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: GhostWork
+  # Read-only agent tool, exposed through the Atlassian MCP server.
+  # It reports orphaned work; transferring always happens in the UI,
+  # after a person reviews it.
+  rovo:mcp:
+    - key: ghostwork-mcp
+      name: GhostWork
+      tools:
+        - list-orphaned-work
+  action:
+    - key: list-orphaned-work
+      name: List orphaned work
+      function: list-orphaned-work-fn
+      actionVerb: GET
+      description: >-
+        Lists deactivated Jira users who still own open issues or
+        project/component lead roles, with counts per person and per
+        project. Read-only; it never reassigns anything.
+  scheduledTrigger:
+    - key: ghostwork-weekly-scan
+      function: weekly-scan-fn
+      interval: week
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: list-orphaned-work-fn
+      handler: index.listOrphanedWork
+    - key: weekly-scan-fn
+      handler: index.weeklyScan
+      timeoutSeconds: 300
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    # Audit log and scan-snapshot history.
+    - storage:app
+    # Issue search (inactiveUsers JQL), project/component reads,
+    # filter and dashboard ownership reads, permission pre-checks.
+    - read:jira-work
+    # Reassigning issues, changing filter/dashboard owners, and
+    # creating the labelled demo issues.
+    - write:jira-work
+    # Successor search and active/deactivated checks.
+    - read:jira-user
+    # Changing project and component leads.
+    - manage:jira-project
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/REPLACE-WITH-YOUR-APP-ID
