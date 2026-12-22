@@ -3,6 +3,8 @@
 A Forge app that finds Jira work still owned by people who have
 left, and moves it to someone who is still here.
 
+Built for [Codegeist 2026](https://devpost.com/software/ghostwork-v7x69t). [71-second demo video](https://youtu.be/_9kDQ9Sbtik). Judges: use the Forge installation link in the Devpost submission, install on any Jira Cloud site, then Apps → GhostWork → Create demo data.
+
 Deactivating a user in Atlassian admin does not reassign anything.
 Their open issues stay assigned to the dead account. Project and
 component lead roles stay on them. Saved filters they owned keep
@@ -125,11 +127,11 @@ label makes them findable.
 Node, the Forge CLI and `forge login` are assumed to be set up
 already. Never paste an API token into chat or a commit.
 
-1. Extract `ghostwork.zip` to `C:\ghostwork`.
-   Check: `C:\ghostwork\manifest.yml` exists.
+1. Clone this repository and open the folder.
+   Check: `manifest.yml` exists in the project root.
 2. Install dependencies:
    ```powershell
-   cd C:\ghostwork
+   cd ghostwork
    npm install
    ```
 3. Register the app. This writes the real app ID into
@@ -138,14 +140,14 @@ already. Never paste an API token into chat or a commit.
    forge register
    ```
    Pick the existing Developer Space when asked. After this step,
-   never overwrite `manifest.yml` from the zip again — the app ID
+   never overwrite `manifest.yml` from a fresh copy again — the app ID
    in it is the only copy.
    Check: the last line of `manifest.yml` no longer contains
    `REPLACE-WITH-YOUR-APP-ID`.
 4. Deploy and install:
    ```powershell
    forge deploy
-   forge install --site proofboard-dev.atlassian.net --product jira
+   forge install --site <your-site>.atlassian.net --product jira
    ```
    Approve the scopes when prompted.
 5. Open the site, then **Apps → GhostWork**. Create the demo data,
@@ -191,5 +193,4 @@ when new orphaned work appears; default-assignee and automation
 ownership if Atlassian opens those APIs; per-ghost successor mapping
 for large restructures, on top of the batch flow that ships today.
 
-Built for Codegeist 2026 (deadline 23 Dec 2026, 01:00 PKT).
-Submission text lives in `devpost-draft.md`.
+Built by Zaigham Abbas for Codegeist 2026.
